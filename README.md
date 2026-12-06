@@ -88,7 +88,7 @@ replace them and are used the same way, as a bearer token.
 
 `.github/workflows/pipeline.yml` runs the pipeline daily. Set `DATABASE_URL`,
 `HUBSPOT_TOKEN` and `SLACK_WEBHOOK_URL` as repository secrets. `DATABASE_URL` must be a
-hosted Postgres, because the pipeline's memory of what it has already processed lives there.
+hosted Postgres (the connection string exactly as the provider shows it), because the pipeline's memory of what it has already processed lives there.
 
 ## Tests
 
