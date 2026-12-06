@@ -1,0 +1,39 @@
+name: Daily pipeline
+
+on:
+  schedule:
+    - cron: "30 2 * * *" # 08:00 IST
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Must point at a hosted Postgres (for example Neon or Supabase free tier).
+      # The pipeline is incremental, so its database has to survive between runs.
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      HUBSPOT_TOKEN: ${{ secrets.HUBSPOT_TOKEN }}
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+    steps:
+      # Until the database secret is added, finish quietly instead of failing every day.
+      - name: Check configuration
+        id: config
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::notice::DATABASE_URL secret is not set, so the pipeline did not run."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.ready == 'true'
+      - uses: astral-sh/setup-uv@v5
+        if: steps.config.outputs.ready == 'true'
+      - run: uv sync --frozen
+        if: steps.config.outputs.ready == 'true'
+      - run: uv run alembic upgrade head
+        if: steps.config.outputs.ready == 'true'
+      - run: uv run lead-pipeline run
+        if: steps.config.outputs.ready == 'true'

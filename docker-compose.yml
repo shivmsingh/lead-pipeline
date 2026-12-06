@@ -1,0 +1,15 @@
+# Optional: a throwaway Postgres if you do not have one installed.
+# Use DATABASE_URL=postgresql+psycopg://lead:lead@localhost:5433/lead_pipeline
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: lead
+      POSTGRES_PASSWORD: lead
+      POSTGRES_DB: lead_pipeline
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

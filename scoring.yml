@@ -1,0 +1,32 @@
+# Lead scoring rules. Points are added up and capped at max_score.
+# Edit this file to change who counts as a good lead; no code change needed.
+max_score: 100
+
+# First matching range wins.
+employee_ranges:
+  - {min: 50, max: 500, points: 35}
+  - {min: 11, max: 49, points: 20}
+  - {min: 501, max: 2000, points: 15}
+
+countries:
+  Germany: 25
+  Austria: 25
+  Switzerland: 25
+  United Kingdom: 15
+  Netherlands: 15
+  France: 15
+  Sweden: 15
+  Spain: 10
+  Ireland: 10
+
+# Matched against the industry field.
+industries:
+  points: 20
+  keywords: [b2b, fintech, healthcare, software, saas, security]
+
+# Matched against the description. Signals that the company handles sensitive data.
+description_keywords:
+  points: 10
+  keywords: [compliance, security, enterprise, payments, health, data, api, platform]
+
+has_domain: 10
